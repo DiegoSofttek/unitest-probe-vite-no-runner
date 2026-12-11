@@ -1,21 +1,22 @@
 export type Task = { id: string; title: string; completed: boolean }
 
+/** In-memory task collection managed by this service. */
+export const tasks: Task[] = []
+
 export function createTask(title: string): Task {
-  return { id: crypto.randomUUID(), title, completed: false }
+  const task = { id: crypto.randomUUID(), title, completed: false }
+  tasks.push(task)
+  return task
 }
 
-/**
- * Returns a completed copy of the task identified by {@link id}.
- *
- * The supplied task collection is not mutated. An unknown ID is a caller
- * error, so it is reported explicitly rather than returning an ambiguous value.
- */
-export function completeTask(tasks: Task[], id: string): Task {
+/** Toggles the completion state of the task identified by {@link id}. */
+export function toggleTaskById(id: string): Task {
   const task = tasks.find((candidate) => candidate.id === id)
 
   if (!task) {
-    throw new Error(`Task with id "${id}" was not found`)
+    throw new Error(`Task with id "${id}" does not exist`)
   }
 
-  return { ...task, completed: true }
+  task.completed = !task.completed
+  return task
 }
